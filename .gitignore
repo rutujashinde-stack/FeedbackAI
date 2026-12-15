@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+.env
+feedback_history.csv
+app_backup.py
+check_v3

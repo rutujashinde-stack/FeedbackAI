@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FeedbackAI | Intelligent Customer Insights</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">F</div>
+            <div>
+                <h2>Feedback<span>AI</span></h2>
+                <small>INTELLIGENCE PLATFORM</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link active">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a href="#analyzer" class="nav-link">
+                <span class="nav-icon">✎</span> Review Analyzer
+            </a>
+
+            <a href="#analytics" class="nav-link">
+                <span class="nav-icon">◷</span> Analytics
+            </a>
+
+            <a href="#history" class="nav-link">
+                <span class="nav-icon">▤</span> Feedback History
+            </a>
+        </nav>
+
+        <div class="sidebar-note">
+            <div class="note-icon">✦</div>
+            <strong>AI-powered insights</strong>
+            <p>Turn customer opinions into meaningful insights.</p>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="profile-icon">AI</div>
+            <div>
+                <strong>Sentiment Engine</strong>
+                <small>Linear SVM Model</small>
+            </div>
+            <span class="online-dot"></span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Workspace <span>/</span> Dashboard</p>
+                <h1>Customer Insights</h1>
+                <p class="header-description">
+                    Monitor customer sentiment and understand feedback.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    System Active
+                </div>
+                <div class="topbar-avatar">AI</div>
+            </div>
+        </header>
+
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <div class="hero-tag">
+                    <span>✦</span> INTELLIGENT FEEDBACK ANALYSIS
+                </div>
+
+                <h2>
+                    Understand your customers.<br>
+                    <span>Improve every experience.</span>
+                </h2>
+
+                <p>
+                    Analyze customer reviews using Natural Language
+                    Processing and Machine Learning to discover
+                    positive, neutral and negative opinions.
+                </p>
+
+                <a href="#analyzer" class="hero-button">
+                    Explore Review Analyzer <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="hero-visual">
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
+
+                <div class="visual-core">
+                    <span>✦</span>
+                    <strong>AI</strong>
+                    <small>ANALYSIS</small>
+                </div>
+
+                <div class="floating-card floating-one">
+                    <span class="floating-icon positive-icon">↗</span>
+                    <div>
+                        <strong>Positive</strong>
+                        <small>Customer feedback</small>
+                    </div>
+                </div>
+
+                <div class="floating-card floating-two">
+                    <span class="floating-icon neutral-icon">◉</span>
+                    <div>
+                        <strong>Insights</strong>
+                        <small>Smart predictions</small>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="section-block">
+
+            <div class="section-title">
+                <div>
+                    <span class="eyebrow">OVERVIEW</span>
+                    <h2>Feedback Overview</h2>
+                </div>
+
+                <span class="dataset-label">
+                    <span class="status-dot"></span>
+                    Dataset Statistics
+                </span>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat-card total-card">
+                    <div class="stat-top">
+                        <div class="stat-icon purple">▤</div>
+                        <span class="stat-indicator">DATASET</span>
+                    </div>
+                    <p>Total Reviews</p>
+                    <h2>{{ "{:,}".format(total) }}</h2>
+                    <small>Available customer reviews</small>
+                </div>
+
+                <div class="stat-card positive-card">
+                    <div class="stat-top">
+                        <div class="stat-icon green">↗</div>
+                        <span class="stat-percentage">{{ positive_percent }}%</span>
+                    </div>
+                    <p>Positive Reviews</p>
+                    <h2>{{ "{:,}".format(positive) }}</h2>
+                    <small>Positive customer sentiment</small>
+                </div>
+
+                <div class="stat-card neutral-card">
+                    <div class="stat-top">
+                        <div class="stat-icon blue">◉</div>
+                        <span class="stat-percentage">{{ neutral_percent }}%</span>
+                    </div>
+                    <p>Neutral Reviews</p>
+                    <h2>{{ "{:,}".format(neutral) }}</h2>
+                    <small>Neutral customer sentiment</small>
+                </div>
+
+                <div class="stat-card negative-card">
+                    <div class="stat-top">
+                        <div class="stat-icon red">↘</div>
+                        <span class="stat-percentage">{{ negative_percent }}%</span>
+                    </div>
+                    <p>Negative Reviews</p>
+                    <h2>{{ "{:,}".format(negative) }}</h2>
+                    <small>Negative customer sentiment</small>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- REVIEW ANALYZER -->
+        <section class="content-grid" id="analyzer">
+
+            <div class="card analyzer-card">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">AI REVIEW ANALYZER</span>
+                        <h2>Analyze Customer Feedback</h2>
+                        <p>Enter a review and let AI identify its sentiment.</p>
+                    </div>
+                    <div class="heading-icon">✎</div>
+                </div>
+
+                <form method="POST" action="#analyzer">
+
+                    <label for="review">Your Customer Review</label>
+
+                    <textarea
+                        id="review"
+                        name="review"
+                        maxlength="2000"
+                        placeholder="Example: The product quality is excellent and delivery was very fast..."
+                        required>{{ review }}</textarea>
+
+                    <div class="input-footer">
+                        <span>✦ Be specific for better analysis</span>
+                        <span id="charCount">0 / 2000</span>
+                    </div>
+
+                    <button type="submit" class="analyze-button">
+                        <span>✦</span> Analyze Sentiment <span>→</span>
+                    </button>
+
+                </form>
+
+                {% if sentiment %}
+
+                <div class="result-box {{ sentiment|lower }}">
+
+                    <div class="result-top">
+                        <div>
+                            <span class="eyebrow">PREDICTION RESULT</span>
+                            <h3>{{ sentiment }}</h3>
+                        </div>
+
+                        <div class="result-symbol">
+                            {% if sentiment == "Positive" %}
+                                ↗
+                            {% elif sentiment == "Negative" %}
+                                ↘
+                            {% else %}
+                                ◉
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <p>
+                        {% if sentiment == "Positive" %}
+                            This review expresses a positive customer experience.
+                        {% elif sentiment == "Negative" %}
+                            This review expresses dissatisfaction or a negative experience.
+                        {% else %}
+                            This review expresses a neutral or mixed customer experience.
+                        {% endif %}
+                    </p>
+
+                    <div class="analyzed-review">
+                        <strong>Analyzed review</strong>
+                        <p>{{ review }}</p>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- HOW IT WORKS -->
+            <div class="card info-card">
+
+                <span class="eyebrow">THE TECHNOLOGY</span>
+                <h2>How FeedbackAI Works</h2>
+
+                <p class="info-description">
+                    Our machine learning pipeline processes text
+                    and predicts the sentiment of customer reviews.
+                </p>
+
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <div>
+                        <strong>Review Input</strong>
+                        <small>Customer feedback is submitted.</small>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <div>
+                        <strong>Text Vectorization</strong>
+                        <small>TF-IDF converts words into numerical features.</small>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <div>
+                        <strong>Machine Learning</strong>
+                        <small>Linear Support Vector Machine processes the features.</small>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">04</div>
+                    <div>
+                        <strong>Sentiment Result</strong>
+                        <small>Positive, Neutral or Negative prediction.</small>
+                    </div>
+                </div>
+
+                <div class="model-badge">
+                    <span>✦</span>
+                    <div>
+                        <strong>TF-IDF + Linear SVM</strong>
+                        <small>Natural Language Processing</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section class="card chart-section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">DATA ANALYTICS</span>
+                    <h2>Sentiment Distribution</h2>
+                    <p>Visual breakdown of customer feedback in the dataset.</p>
+                </div>
+                <div class="chart-badge">Dataset Analysis</div>
+            </div>
+
+            <div class="analytics-grid">
+
+                <div class="chart-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+
+                <div class="chart-legend">
+
+                    <div class="legend-item">
+                        <span class="legend-color green-bg"></span>
+                        <div>
+                            <strong>Positive</strong>
+                            <small>{{ positive_percent }}% of reviews</small>
+                        </div>
+                        <b>{{ "{:,}".format(positive) }}</b>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color blue-bg"></span>
+                        <div>
+                            <strong>Neutral</strong>
+                            <small>{{ neutral_percent }}% of reviews</small>
+                        </div>
+                        <b>{{ "{:,}".format(neutral) }}</b>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color red-bg"></span>
+                        <div>
+                            <strong>Negative</strong>
+                            <small>{{ negative_percent }}% of reviews</small>
+                        </div>
+                        <b>{{ "{:,}".format(negative) }}</b>
+                    </div>
+
+                </div>
+            </div>
+
+            <p class="chart-note">
+                Note: These statistics represent the original dataset,
+                not the number of reviews submitted through the analyzer.
+            </p>
+
+        </section>
+
+
+        <!-- FEEDBACK HISTORY -->
+        <section class="card history-section" id="history">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">RECENT ACTIVITY</span>
+                    <h2>Customer Feedback History</h2>
+                    <p>Recently analyzed customer reviews and their predicted sentiment.</p>
+                </div>
+                <div class="chart-badge">Latest 10 Reviews</div>
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="history-filters">
+
+                <input
+                    type="text"
+                    id="historySearch"
+                    placeholder="Search customer reviews..."
+                    aria-label="Search customer reviews">
+
+                <select id="sentimentFilter" aria-label="Filter by sentiment">
+                    <option value="all">All Sentiments</option>
+                    <option value="positive">Positive</option>
+                    <option value="neutral">Neutral</option>
+                    <option value="negative">Negative</option>
+                </select>
+
+                <button type="button" id="clearFilters" class="clear-filter-btn">
+                    Clear Filters
+                </button>
+
+            </div>
+
+            {% if history %}
+
+            <div class="history-table-wrapper">
+
+                <table class="history-table" id="historyTable">
+
+                    <thead>
+                        <tr>
+                            <th>Customer Review</th>
+                            <th>Sentiment</th>
+                            <th>Analyzed On</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                        <tr class="history-row">
+
+                            <td class="review-cell">
+                                {{ item.Review }}
+                            </td>
+
+                            <td>
+                                <span class="sentiment-badge {{ item.Sentiment|lower }}">
+                                    {{ item.Sentiment }}
+                                </span>
+                            </td>
+
+                            <td class="date-cell">
+                                {{ item.Date }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <p id="noMatchingReviews" class="no-matching-reviews" hidden>
+                    No matching reviews found.
+                </p>
+
+                <div class="history-results-count" id="historyResultsCount"></div>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-history">
+                <div class="empty-icon">◷</div>
+                <h3>No feedback analyzed yet</h3>
+                <p>Your analyzed customer reviews will appear here.</p>
+                <a href="#analyzer">Analyze your first review →</a>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div>
+                <strong>FeedbackAI</strong>
+                <span>Intelligent Customer Feedback Analysis System</span>
+            </div>
+            <span>Powered by Machine Learning ✦</span>
+        </footer>
+
+    </main>
+</div>
+
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    // Character counter
+    const reviewInput = document.getElementById("review");
+    const charCount = document.getElementById("charCount");
+
+    function updateCounter() {
+        charCount.textContent = reviewInput.value.length + " / 2000";
+    }
+
+    reviewInput.addEventListener("input", updateCounter);
+    updateCounter();
+
+
+    // Dataset statistics
+    const positive = {{ positive|tojson }};
+    const neutral = {{ neutral|tojson }};
+    const negative = {{ negative|tojson }};
+
+
+    // Doughnut chart
+    const ctx = document.getElementById("sentimentChart");
+
+    if (ctx && typeof Chart !== "undefined") {
+        new Chart(ctx, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Positive", "Neutral", "Negative"],
+
+                datasets: [{
+                    data: [positive, neutral, negative],
+                    backgroundColor: ["#16a879", "#5488e8", "#e66a76"],
+                    borderWidth: 5,
+                    borderColor: "#ffffff",
+                    hoverOffset: 10
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "72%",
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        padding: 12,
+                        displayColors: true
+                    }
+                }
+            }
+        });
+    }
+
+
+    // SEARCH AND FILTER FEEDBACK HISTORY
+    const historySearch = document.getElementById("historySearch");
+    const sentimentFilter = document.getElementById("sentimentFilter");
+    const clearFilters = document.getElementById("clearFilters");
+    const historyRows = document.querySelectorAll(".history-row");
+    const noMatchingReviews = document.getElementById("noMatchingReviews");
+    const historyResultsCount = document.getElementById("historyResultsCount");
+
+    function filterHistory() {
+
+        if (!historySearch || !sentimentFilter) return;
+
+        const searchText = historySearch.value.toLowerCase().trim();
+        const selectedSentiment = sentimentFilter.value;
+
+        let visibleCount = 0;
+
+        historyRows.forEach(function(row) {
+
+            const reviewText = row.querySelector(".review-cell").textContent.toLowerCase();
+            const sentimentText = row.querySelector(".sentiment-badge").textContent.toLowerCase();
+
+            const matchesSearch = reviewText.includes(searchText);
+
+            const matchesSentiment =
+                selectedSentiment === "all" ||
+                sentimentText.trim() === selectedSentiment;
+
+            if (matchesSearch && matchesSentiment) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+        if (noMatchingReviews) {
+            noMatchingReviews.hidden = visibleCount !== 0;
+        }
+
+        if (historyResultsCount) {
+            historyResultsCount.textContent =
+                "Showing " + visibleCount + " of " + historyRows.length + " reviews";
+        }
+    }
+
+    if (historySearch && sentimentFilter) {
+
+        historySearch.addEventListener("input", filterHistory);
+        sentimentFilter.addEventListener("change", filterHistory);
+
+        clearFilters.addEventListener("click", function() {
+            historySearch.value = "";
+            sentimentFilter.value = "all";
+            filterHistory();
+        });
+
+        filterHistory();
+    }
+
+</script>
+
+</body>
+</html>
