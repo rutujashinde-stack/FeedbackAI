@@ -243,6 +243,18 @@
 
                 </form>
 
+                <!-- VALIDATION ERROR MESSAGE -->
+                {% if error %}
+
+                <div class="error-box" role="alert">
+                    <strong>⚠ Invalid Input</strong>
+                    <p>{{ error }}</p>
+                </div>
+
+                {% endif %}
+
+
+                <!-- PREDICTION RESULT -->
                 {% if sentiment %}
 
                 <div class="result-box {{ sentiment|lower }}">
