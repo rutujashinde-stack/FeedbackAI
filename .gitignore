@@ -1,7 +1,52 @@
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
+
 .env
+.env.*
 feedback_history.csv
+
 app_backup.py
-check_v3
+*.bak
+*_backup.*
+
+# Keep production V9 model; ignore experimental models
+models/sentiment_model_v*.pkl
+models/sentiment_model.pkl
+
+# Experimental scripts
+train_v*.py
+train_v10.py
+train_v10_experiment.py
+train_v11.py
+experiment_model.py
+tune_model.py
+
+# Experimental datasets
+extra_*.csv
+challenge_*.csv
+final_test_reviews.csv
+dataset/misclassified_reviews.csv
+dataset/v3_misclassified_reviews.csv
+
+# Temporary analysis and evaluation
+analyze_*.py
+check_*.py
+compare_*.py
+evaluate_*.py
+inspect_*.py
+diagnose_prediction.py
+test_v*.py
+*_evaluation.csv
+*_predictions.csv
+*_results.csv
+pretrained_comparison_results.csv
+final_v9_evaluation_results.csv
+static/css/style_backup.css
+
+# Keep production V9 model and its training script
+!models/sentiment_model_v9.pkl
+!train_v9.py
+
+# Old experimental test file
+/check_v3
