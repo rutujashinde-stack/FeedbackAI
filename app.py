@@ -1,220 +1,199 @@
 
-from flask import Flask, render_template, request
-import pandas as pd
+from flask import Flask, render_template, request, redirect, url_for, session
 import joblib
 import os
 import re
-from datetime import datetime
+import psycopg
+from dotenv import load_dotenv
+from pathlib import Path
 
 app = Flask(__name__)
 
-# =========================================================
-# FILE PATHS
-# =========================================================
+# Session configuration
+app.secret_key = os.getenv(
+    "FLASK_SECRET_KEY",
+    "feedbackai-local-session-key"
+)
 
-MODEL_PATH = "models/sentiment_model_v9.pkl"
-DATASET_PATH = "dataset/cleaned_reviews.csv"
-HISTORY_FILE = "feedback_history.csv"
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "sentiment_model_v9.pkl"
+ENV_PATH = BASE_DIR / ".env"
 
-# =========================================================
-# LOAD TRAINED MODEL
-# =========================================================
+load_dotenv(ENV_PATH)
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-if not os.path.exists(MODEL_PATH):
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL is missing. Check your .env file.")
+
+if not MODEL_PATH.exists():
     raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
 
 model = joblib.load(MODEL_PATH)
-
 print("FeedbackAI V9 model loaded successfully!")
 
-# =========================================================
-# LOAD ORIGINAL DATASET
-# =========================================================
 
-if not os.path.exists(DATASET_PATH):
-    raise FileNotFoundError(f"Dataset file not found: {DATASET_PATH}")
+def get_db_connection():
+    return psycopg.connect(DATABASE_URL)
 
-data = pd.read_csv(DATASET_PATH)
 
-# =========================================================
-# GET FEEDBACK HISTORY
-# =========================================================
+def save_feedback(review, sentiment):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO feedback_history (review, sentiment)
+                   VALUES (%s, %s)""",
+                (review, sentiment)
+            )
+
 
 def get_feedback_history():
-    """Return the latest 10 feedback records."""
-
-    if os.path.exists(HISTORY_FILE):
-        try:
-            history_data = pd.read_csv(HISTORY_FILE)
-
-            if not history_data.empty:
-                return (
-                    history_data.tail(10)
-                    .iloc[::-1]
-                    .to_dict(orient="records")
-                )
-
-        except (pd.errors.EmptyDataError, pd.errors.ParserError):
-            return []
-
-    return []
-
-
-# =========================================================
-# DASHBOARD HOME ROUTE
-# =========================================================
-
-@app.route("/", methods=["GET", "POST"])
-def home():
-
-    sentiment = None
-    review = ""
-    error = None
-
-    # -----------------------------------------------------
-    # ANALYZE CUSTOMER FEEDBACK
-    # -----------------------------------------------------
-
-    if request.method == "POST":
-
-        review = request.form.get("review", "").strip()
-
-        # Input validation
-        if not review:
-            error = "Please enter a customer review."
-
-        elif len(review) > 2000:
-            error = "Review cannot exceed 2000 characters."
-
-        elif not re.search(r"[A-Za-z]", review):
-            error = (
-                "Invalid input. Please enter a customer "
-                "review using letters."
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    review AS "Review",
+                    sentiment AS "Sentiment",
+                    TO_CHAR(
+                        created_at AT TIME ZONE 'Asia/Kolkata',
+                        'DD-MM-YYYY HH12:MI AM'
+                    ) AS "Date"
+                FROM feedback_history
+                ORDER BY created_at DESC, id DESC
+                LIMIT 10
+                """
             )
+            records = cur.fetchall()
 
-        else:
-            try:
-                # Predict sentiment using V9 model
-                sentiment = model.predict([review])[0]
+            return [
+                {
+                    "Review": row[0],
+                    "Sentiment": row[1],
+                    "Date": row[2]
+                }
+                for row in records
+            ]
 
-                # Save prediction in feedback history
-                new_record = pd.DataFrame([{
-                    "Review": review,
-                    "Sentiment": sentiment,
-                    "Date": datetime.now().strftime(
-                        "%d-%m-%Y %I:%M %p"
-                    )
-                }])
 
-                new_record.to_csv(
-                    HISTORY_FILE,
-                    mode="a",
-                    index=False,
-                    header=not os.path.exists(HISTORY_FILE)
-                )
-
-            except Exception as e:
-                print("Prediction error:", e)
-
-                sentiment = None
-                error = (
-                    "Unable to analyze this review. "
-                    "Please try again."
-                )
-
-    # -----------------------------------------------------
-    # READ FEEDBACK HISTORY FOR DASHBOARD STATISTICS
-    # -----------------------------------------------------
-
-    if os.path.exists(HISTORY_FILE):
-
-        try:
-            stats_data = pd.read_csv(HISTORY_FILE)
-
-        except (
-            pd.errors.EmptyDataError,
-            pd.errors.ParserError
-        ):
-            stats_data = pd.DataFrame(
-                columns=["Review", "Sentiment", "Date"]
+def get_dashboard_statistics():
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT sentiment, COUNT(*)
+                FROM feedback_history
+                GROUP BY sentiment
+                """
             )
-
-    else:
-        stats_data = pd.DataFrame(
-            columns=["Review", "Sentiment", "Date"]
-        )
-
-    # -----------------------------------------------------
-    # CALCULATE SENTIMENT COUNTS
-    # -----------------------------------------------------
-
-    if "Sentiment" in stats_data.columns:
-
-        counts = (
-            stats_data["Sentiment"]
-            .astype(str)
-            .str.strip()
-            .value_counts()
-        )
-
-    else:
-        counts = pd.Series(dtype=int)
+            counts = dict(cur.fetchall())
 
     positive = int(counts.get("Positive", 0))
     neutral = int(counts.get("Neutral", 0))
     negative = int(counts.get("Negative", 0))
-
-    # Total valid sentiment records
     total = positive + neutral + negative
 
-    # -----------------------------------------------------
-    # CALCULATE SENTIMENT PERCENTAGES
-    # -----------------------------------------------------
+    positive_percent = round((positive / total) * 100, 1) if total else 0
+    neutral_percent = round((neutral / total) * 100, 1) if total else 0
+    negative_percent = round((negative / total) * 100, 1) if total else 0
 
-    positive_percent = (
-        round((positive / total) * 100, 1)
-        if total else 0
-    )
+    return {
+        "total": total,
+        "positive": positive,
+        "neutral": neutral,
+        "negative": negative,
+        "positive_percent": positive_percent,
+        "neutral_percent": neutral_percent,
+        "negative_percent": negative_percent
+    }
 
-    neutral_percent = (
-        round((neutral / total) * 100, 1)
-        if total else 0
-    )
 
-    negative_percent = (
-        round((negative / total) * 100, 1)
-        if total else 0
-    )
+@app.route("/", methods=["GET", "POST"])
+def home():
+    if request.method == "POST":
+        review = request.form.get("review", "").strip()
 
-    # -----------------------------------------------------
-    # GET LATEST FEEDBACK HISTORY
-    # -----------------------------------------------------
+        if not review:
+            session["feedback_result"] = {
+                "sentiment": None,
+                "review": review,
+                "error": "Please enter a customer review."
+            }
 
-    history = get_feedback_history()
+        elif len(review) > 2000:
+            session["feedback_result"] = {
+                "sentiment": None,
+                "review": review,
+                "error": "Review cannot exceed 2000 characters."
+            }
 
-    # -----------------------------------------------------
-    # RENDER DASHBOARD
-    # -----------------------------------------------------
+        elif not re.search(r"[A-Za-z]", review):
+            session["feedback_result"] = {
+                "sentiment": None,
+                "review": review,
+                "error": "Invalid input. Please enter a customer review using letters."
+            }
+
+        else:
+            try:
+                sentiment = model.predict([review])[0]
+                save_feedback(review, sentiment)
+
+                session["feedback_result"] = {
+                    "sentiment": sentiment,
+                    "review": review,
+                    "error": None
+                }
+
+            except Exception as e:
+                print("Feedback processing error:", e)
+
+                session["feedback_result"] = {
+                    "sentiment": None,
+                    "review": review,
+                    "error": "Unable to save or analyze this review. Please try again."
+                }
+
+        # Redirect after POST to prevent duplicate form submission
+        return redirect(url_for("home"))
+
+    # Read and clear the one-time result after redirect
+    result = session.pop("feedback_result", {})
+
+    sentiment = result.get("sentiment")
+    review = result.get("review", "")
+    error = result.get("error")
+
+    try:
+        stats = get_dashboard_statistics()
+        history = get_feedback_history()
+
+    except Exception as e:
+        print("Database error:", e)
+
+        stats = {
+            "total": 0,
+            "positive": 0,
+            "neutral": 0,
+            "negative": 0,
+            "positive_percent": 0,
+            "neutral_percent": 0,
+            "negative_percent": 0
+        }
+
+        history = []
+
+        if not error:
+            error = "Unable to load feedback history. Please try again later."
 
     return render_template(
         "index.html",
         sentiment=sentiment,
         review=review,
         error=error,
-        total=total,
-        positive=positive,
-        neutral=neutral,
-        negative=negative,
-        positive_percent=positive_percent,
-        neutral_percent=neutral_percent,
-        negative_percent=negative_percent,
-        history=history
+        history=history,
+        **stats
     )
 
-
-# =========================================================
-# RUN FLASK APPLICATION
-# =========================================================
 
 if __name__ == "__main__":
     app.run(debug=True)
